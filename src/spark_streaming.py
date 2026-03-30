@@ -1,15 +1,21 @@
 import os
 
 from pyspark.sql import SparkSession
-from pyspark.sql.functions import col, from_json
-from pyspark.sql.types import IntegerType, StringType, StructField, StructType
+from pyspark.sql.functions import col, from_json, to_timestamp
+from pyspark.sql.types import (
+    DoubleType,
+    IntegerType,
+    StringType,
+    StructField,
+    StructType,
+)
 
 
 KAFKA_BOOTSTRAP_SERVERS = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
-KAFKA_TOPIC = os.getenv("KAFKA_TOPIC", "test-topic")
-SPARK_APP_NAME = os.getenv("SPARK_APP_NAME", "KafkaSparkStreaming")
+KAFKA_TOPIC = os.getenv("KAFKA_TOPIC", "orders-events")
+SPARK_APP_NAME = os.getenv("SPARK_APP_NAME", "OrdersEventStreaming")
 SPARK_CHECKPOINT_DIR = os.getenv(
-    "SPARK_CHECKPOINT_DIR", "/tmp/spark-checkpoints/test-topic"
+    "SPARK_CHECKPOINT_DIR", "/tmp/spark-checkpoints/orders-events"
 )
 
 
@@ -19,8 +25,17 @@ def main() -> None:
 
     schema = StructType(
         [
-            StructField("id", IntegerType(), True),
-            StructField("message", StringType(), True),
+            StructField("event_id", StringType(), True),
+            StructField("event_type", StringType(), True),
+            StructField("order_id", StringType(), True),
+            StructField("customer_id", StringType(), True),
+            StructField("product_id", StringType(), True),
+            StructField("quantity", IntegerType(), True),
+            StructField("amount", DoubleType(), True),
+            StructField("currency", StringType(), True),
+            StructField("payment_method", StringType(), True),
+            StructField("status", StringType(), True),
+            StructField("event_time", StringType(), True),
         ]
     )
 
@@ -33,9 +48,15 @@ def main() -> None:
         .load()
     )
 
-    parsed_df = kafka_df.select(
-        from_json(col("value").cast("string"), schema).alias("data")
-    ).select("data.*")
+    parsed_df = (
+        kafka_df.select(
+            col("partition"),
+            col("offset"),
+            from_json(col("value").cast("string"), schema).alias("data"),
+        )
+        .select("partition", "offset", "data.*")
+        .withColumn("event_time", to_timestamp(col("event_time")))
+    )
 
     query = (
         parsed_df.writeStream.outputMode("append")

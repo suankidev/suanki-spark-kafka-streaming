@@ -1,0 +1,41 @@
+[
+  {
+    "event_id": "evt-2001",
+    "event_type": "order_cancelled",
+    "order_id": "ord-1002",
+    "customer_id": "cust-202",
+    "product_id": "prod-205",
+    "quantity": 2,
+    "amount": 1249.5,
+    "currency": "INR",
+    "payment_method": "upi",
+    "status": "cancelled",
+    "event_time": "2026-03-30T05:50:00Z"
+  },
+  {
+    "event_id": "evt-2002",
+    "event_type": "order_cancelled",
+    "order_id": "ord-1008",
+    "customer_id": "cust-203",
+    "product_id": "prod-412",
+    "quantity": 1,
+    "amount": 899.0,
+    "currency": "INR",
+    "payment_method": "card",
+    "status": "cancelled",
+    "event_time": "2026-03-30T05:51:00Z"
+  },
+  {
+    "event_id": "evt-2003",
+    "event_type": "order_cancelled",
+    "order_id": "ord-1011",
+    "customer_id": "cust-201",
+    "product_id": "prod-310",
+    "quantity": 2,
+    "amount": 1598.0,
+    "currency": "INR",
+    "payment_method": "wallet",
+    "status": "cancelled",
+    "event_time": "2026-03-30T05:52:00Z"
+  }
+]

@@ -1,0 +1,81 @@
+[
+  {
+    "event_id": "evt-3001",
+    "event_type": "payment_received",
+    "order_id": "ord-1005",
+    "customer_id": "cust-205",
+    "product_id": "prod-101",
+    "quantity": 2,
+    "amount": 998.0,
+    "currency": "INR",
+    "payment_method": "card",
+    "status": "paid",
+    "event_time": "2026-03-30T05:45:00Z"
+  },
+  {
+    "event_id": "evt-3002",
+    "event_type": "payment_received",
+    "order_id": "ord-1006",
+    "customer_id": "cust-201",
+    "product_id": "prod-205",
+    "quantity": 1,
+    "amount": 624.75,
+    "currency": "INR",
+    "payment_method": "upi",
+    "status": "paid",
+    "event_time": "2026-03-30T05:46:00Z"
+  },
+  {
+    "event_id": "evt-3003",
+    "event_type": "payment_received",
+    "order_id": "ord-1009",
+    "customer_id": "cust-204",
+    "product_id": "prod-101",
+    "quantity": 5,
+    "amount": 2495.0,
+    "currency": "INR",
+    "payment_method": "netbanking",
+    "status": "paid",
+    "event_time": "2026-03-30T05:47:00Z"
+  },
+  {
+    "event_id": "evt-3004",
+    "event_type": "payment_received",
+    "order_id": "ord-1012",
+    "customer_id": "cust-202",
+    "product_id": "prod-412",
+    "quantity": 3,
+    "amount": 3147.0,
+    "currency": "INR",
+    "payment_method": "card",
+    "status": "paid",
+    "event_time": "2026-03-30T05:48:00Z"
+  },
+{
+  "event_id": "evt-bad-2",
+  "event_type": "payment_done",
+  "order_id": "ord-999",
+  "customer_id": "cust-11",
+  "product_id": "prod-8",
+  "quantity": 1,
+  "amount": 799.0,
+  "currency": "INR",
+  "payment_method": "CARD",
+  "status": "PAID",
+  "event_time": "2026-03-30T10:05:00Z"
+},
+{
+  "event_id": "evt-bad-3",
+  "event_type": "payment_received",
+  "order_id": "ord-1000",
+  "customer_id": "cust-12",
+  "product_id": "prod-9",
+  "quantity": 1,
+  "amount": -50.0,
+  "currency": "INR",
+  "payment_method": "CARD",
+  "status": "PAID",
+  "event_time": null
+}
+
+]

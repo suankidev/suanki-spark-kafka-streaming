@@ -43,7 +43,7 @@ services:
         condition: service_healthy
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-      KAFKA_TOPIC: test-topic
+      KAFKA_TOPIC: orders-events
       KAFKA_TOPIC_PARTITIONS: 3
     volumes:
       - ./docker/create-topic.sh:/opt/scripts/create-topic.sh:ro
@@ -57,53 +57,111 @@ services:
     depends_on:
       topic-init:
         condition: service_completed_successfully
+      topic-init-dlq:
+        condition: service_completed_successfully
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-      KAFKA_TOPIC: test-topic
-      MESSAGE_COUNT: 10
+      KAFKA_TOPIC: orders-events
+      ORDER_EVENTS_DIR: /app/resources/order
+      MESSAGE_COUNT: 12
       MESSAGE_DELAY_SECONDS: 1
     volumes:
       - ./src:/app/src
+      - ./resources:/app/resources:ro
     working_dir: /app
     command: ["python", "src/producer.py"]
     restart: "no"
 
-  consumer:
+  topic-init-dlq:
+    image: confluentinc/cp-kafka:7.4.0
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KAFKA_TOPIC: orders-dlq
+      KAFKA_TOPIC_PARTITIONS: 3
+    volumes:
+      - ./docker/create-topic.sh:/opt/scripts/create-topic.sh:ro
+    entrypoint: ["/bin/bash", "/opt/scripts/create-topic.sh"]
+    restart: "no"
+
+  # consumer:
+  #   build:
+  #     context: .
+  #     dockerfile: docker/app.Dockerfile
+  #   depends_on:
+  #     topic-init:
+  #       condition: service_completed_successfully
+  #   environment:
+  #     KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+  #     KAFKA_TOPIC: orders-events
+  #     KAFKA_CONSUMER_GROUP: orders-consumer-group
+  #   volumes:
+  #     - ./src:/app/src
+  #   working_dir: /app
+  #   command: ["python", "src/consumer.py"]
+
+  consumer-1:
     build:
       context: .
       dockerfile: docker/app.Dockerfile
     depends_on:
       topic-init:
         condition: service_completed_successfully
+      topic-init-dlq:
+        condition: service_completed_successfully
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-      KAFKA_TOPIC: test-topic
-      KAFKA_CONSUMER_GROUP: my-group
+      KAFKA_TOPIC: orders-events
+      KAFKA_CONSUMER_GROUP: orders-consumer-group
+      CONSUMER_NAME: consumer-1
     volumes:
       - ./src:/app/src
     working_dir: /app
     command: ["python", "src/consumer.py"]
 
-  spark:
+  consumer-2:
     build:
       context: .
       dockerfile: docker/app.Dockerfile
     depends_on:
       topic-init:
         condition: service_completed_successfully
+      topic-init-dlq:
+        condition: service_completed_successfully
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-      KAFKA_TOPIC: test-topic
-      SPARK_APP_NAME: KafkaSparkStreaming
-      SPARK_CHECKPOINT_DIR: /tmp/spark-checkpoints/test-topic
-      HOME: /tmp
+      KAFKA_TOPIC: orders-events
+      KAFKA_CONSUMER_GROUP: orders-consumer-group
+      CONSUMER_NAME: consumer-2
     volumes:
       - ./src:/app/src
     working_dir: /app
-    command:
-      - spark-submit
-      - --master
-      - local[*]
-      - --packages
-      - org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0
-      - src/spark_streaming.py
+    command: ["python", "src/consumer.py"]
+
+  # spark:
+  #   build:
+  #     context: .
+  #     dockerfile: docker/app.Dockerfile
+  #   depends_on:
+  #     topic-init:
+  #       condition: service_completed_successfully
+  #     topic-init-dlq:
+  #       condition: service_completed_successfully
+  #   environment:
+  #     KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+  #     KAFKA_TOPIC: orders-events
+  #     SPARK_APP_NAME: OrdersEventStreaming
+  #     SPARK_CHECKPOINT_DIR: /tmp/spark-checkpoints/orders-events
+  #     HOME: /tmp
+  #   volumes:
+  #     - ./src:/app/src
+  #   working_dir: /app
+  #   command:
+  #     - spark-submit
+  #     - --master
+  #     - local[*]
+  #     - --packages
+  #     - org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0
+  #     - src/spark_streaming.py
