@@ -8,3 +8,14 @@ __pycache__/
 .mypy_cache/
 
 .DS_Store
+data/
+.codex
+.github/
+
+# Scala / sbt
+target/
+project/target/
+project/project/
+.bsp/
+.metals/
+.scala-build/
